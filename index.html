@@ -83,22 +83,24 @@
         border-top-color: #047857;
       }
 
-      .task-mobile {
-        display: block;
+      .task-title-preview {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
       }
 
-      .task-desktop {
+      .task-card-summary::-webkit-details-marker {
         display: none;
       }
 
-      @media (min-width: 1024px) {
-        .task-mobile {
-          display: none;
-        }
+      .task-card[open] {
+        border-color: #93c5fd;
+        box-shadow: 0 8px 24px rgb(15 23 42 / 10%);
+      }
 
-        .task-desktop {
-          display: block;
-        }
+      .task-card[open] .task-chevron {
+        transform: rotate(180deg);
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -151,8 +153,9 @@
             <p>
               Select a summary card to narrow the work items. Search by work
               description, owner, or status, or choose a process owner from the
-              list. Use “Reset filters” to see all items again. Days left update
-              automatically using your device’s local date.
+              list. Select a work item to expand its full description and
+              details. Use “Reset filters” to see all items again. Days left
+              update automatically using your device’s local date.
             </p>
           </div>
         </details>
@@ -266,24 +269,10 @@
           No work items match your filters. Try changing your search or reset
           filters.
         </p>
-        <div id="mobile-items" class="task-mobile space-y-4"></div>
-        <div id="desktop-items" class="task-desktop overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full table-fixed border-collapse text-left">
-            <caption class="sr-only">
-              BDA Gunjuru work review committee tasks and their owners, statuses, target dates, and days left
-            </caption>
-            <thead class="bg-slate-100 text-slate-900">
-              <tr>
-                <th scope="col" class="w-[36%] px-5 py-4 font-bold">Description of work</th>
-                <th scope="col" class="w-[15%] px-4 py-4 font-bold">Process owner</th>
-                <th scope="col" class="w-[17%] px-4 py-4 font-bold">Current status</th>
-                <th scope="col" class="w-[14%] px-4 py-4 font-bold">Target date</th>
-                <th scope="col" class="w-[18%] px-4 py-4 font-bold">Days left</th>
-              </tr>
-            </thead>
-            <tbody id="desktop-rows" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
+        <div
+          id="work-items"
+          class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        ></div>
       </section>
     </main>
 
@@ -438,91 +427,108 @@
         return badge;
       }
 
-      function createMobileCard(item) {
-        const card = document.createElement("article");
-        card.className = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
+      function createExpandableCard(item) {
+        const card = document.createElement("details");
+        card.className =
+          "task-card self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition";
+
+        const summary = document.createElement("summary");
+        summary.className =
+          "task-card-summary touch-target cursor-pointer list-none p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 sm:p-5";
+
+        const title = document.createElement("span");
+        title.className =
+          "task-title-preview block text-lg font-bold leading-snug text-slate-950";
+        title.textContent = item.description;
+
+        const due = getDueInfo(item);
+        const summaryFooter = document.createElement("span");
+        summaryFooter.className =
+          "mt-3 flex flex-wrap items-center justify-between gap-2";
+
+        const owner = document.createElement("span");
+        owner.className = "font-semibold text-blue-900";
+        owner.textContent = `Owner: ${item.owner}`;
+
+        const indicatorGroup = document.createElement("span");
+        indicatorGroup.className = "inline-flex items-center gap-2";
+        indicatorGroup.append(createBadge(due.label, due.classes));
+
+        const chevron = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        chevron.setAttribute("viewBox", "0 0 20 20");
+        chevron.setAttribute("fill", "none");
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.classList.add(
+          "task-chevron",
+          "h-5",
+          "w-5",
+          "shrink-0",
+          "text-slate-600",
+          "transition-transform",
+        );
+        const chevronPath = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        chevronPath.setAttribute("d", "m5 7.5 5 5 5-5");
+        chevronPath.setAttribute("stroke", "currentColor");
+        chevronPath.setAttribute("stroke-linecap", "round");
+        chevronPath.setAttribute("stroke-linejoin", "round");
+        chevronPath.setAttribute("stroke-width", "1.8");
+        chevron.append(chevronPath);
+        indicatorGroup.append(chevron);
+        summaryFooter.append(owner, indicatorGroup);
+        summary.append(title, summaryFooter);
+
+        const content = document.createElement("div");
+        content.className =
+          "border-t border-slate-200 bg-slate-50/70 px-4 pb-5 pt-4 sm:px-5";
 
         const identifier = document.createElement("p");
-        identifier.className = "mb-2 text-sm font-bold uppercase tracking-wide text-slate-600";
+        identifier.className =
+          "mb-2 text-sm font-bold uppercase tracking-wide text-slate-600";
         identifier.textContent = `Item ${item.slNo} · ${item.category}`;
 
-        const description = document.createElement("h3");
-        description.className = "text-lg font-bold leading-snug";
-        description.textContent = item.description;
+        const fullDescription = document.createElement("h3");
+        fullDescription.className =
+          "mb-4 text-lg font-bold leading-snug text-slate-950";
+        fullDescription.textContent = item.description;
 
         const fields = document.createElement("dl");
-        fields.className = "mt-4 grid grid-cols-1 gap-3";
-
-        const ownerRow = document.createElement("div");
-        ownerRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Process owner</dt>`;
-        const ownerValue = document.createElement("dd");
-        ownerValue.className = "font-medium";
-        ownerValue.textContent = item.owner;
-        ownerRow.append(ownerValue);
-
-        const statusRow = document.createElement("div");
-        statusRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Current status</dt>`;
-        const statusValue = document.createElement("dd");
-        statusValue.append(
-          createBadge(item.status, getStatusClasses(item.status)),
-        );
-        statusRow.append(statusValue);
-
-        const dateRow = document.createElement("div");
-        dateRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Target date</dt>`;
-        const dateValue = document.createElement("dd");
-        dateValue.className = "font-medium";
-        dateValue.textContent = item.dateLabel;
-        dateRow.append(dateValue);
-
-        const due = getDueInfo(item);
-        const daysRow = document.createElement("div");
-        daysRow.className = "flex flex-wrap items-center gap-2";
-        const daysLabel = document.createElement("dt");
-        daysLabel.className = "text-sm font-semibold text-slate-600";
-        daysLabel.textContent = "Days left";
-        const daysValue = document.createElement("dd");
-        daysValue.append(createBadge(due.label, due.classes));
-        daysRow.append(daysLabel, daysValue);
-        fields.append(ownerRow, statusRow, dateRow, daysRow);
-        card.append(identifier, description, fields);
-        return card;
-      }
-
-      function createDesktopRow(item) {
-        const row = document.createElement("tr");
-        const due = getDueInfo(item);
-        const values = [
-          item.description,
-          item.owner,
+        fields.className = "grid grid-cols-1 gap-3 sm:grid-cols-2";
+        const dueBadge = createBadge(due.label, due.classes);
+        const statusBadge = createBadge(
           item.status,
-          item.dateLabel,
-        ];
-        values.forEach((value, index) => {
-          const cell = document.createElement("td");
-          cell.className = "break-words px-4 py-4 align-top";
-          if (index === 0) {
-            const identifier = document.createElement("span");
-            identifier.className = "mb-1 block text-sm font-bold text-slate-600";
-            identifier.textContent = `Item ${item.slNo} · ${item.category}`;
-            const description = document.createElement("span");
-            description.className = "font-medium";
+          getStatusClasses(item.status),
+        );
+        [
+          ["Process owner", item.owner],
+          ["Current status", statusBadge],
+          ["Target date", item.dateLabel],
+          ["Days left", dueBadge],
+        ].forEach(([label, value]) => {
+          const field = document.createElement("div");
+          field.className = "min-w-0";
+          const term = document.createElement("dt");
+          term.className = "text-sm font-semibold text-slate-600";
+          term.textContent = label;
+          const description = document.createElement("dd");
+          description.className = "mt-1 break-words font-medium text-slate-950";
+          if (typeof value === "string") {
             description.textContent = value;
-            cell.append(identifier, description);
-          } else if (index === 2) {
-            cell.append(
-              createBadge(value, getStatusClasses(item.status)),
-            );
           } else {
-            cell.textContent = value;
+            description.append(value);
           }
-          row.append(cell);
+          field.append(term, description);
+          fields.append(field);
         });
-        const daysCell = document.createElement("td");
-        daysCell.className = "px-4 py-4 align-top";
-        daysCell.append(createBadge(due.label, due.classes));
-        row.append(daysCell);
-        return row;
+
+        content.append(identifier, fullDescription, fields);
+        card.append(summary, content);
+        return card;
       }
 
       function render() {
@@ -556,10 +562,8 @@
         document.getElementById("results-count").textContent =
           `Showing ${visibleItems.length} of ${WORK_ITEMS.length} work items`;
 
-        const mobileItems = document.getElementById("mobile-items");
-        const desktopRows = document.getElementById("desktop-rows");
-        mobileItems.replaceChildren(...visibleItems.map(createMobileCard));
-        desktopRows.replaceChildren(...visibleItems.map(createDesktopRow));
+        const workItems = document.getElementById("work-items");
+        workItems.replaceChildren(...visibleItems.map(createExpandableCard));
         document
           .getElementById("empty-state")
           .classList.toggle("hidden", visibleItems.length > 0);
