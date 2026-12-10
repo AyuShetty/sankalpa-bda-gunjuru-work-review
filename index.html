@@ -134,10 +134,45 @@
         <p class="mt-3 max-w-2xl text-lg text-slate-700">
           A clear view of community work, owners, and deadlines.
         </p>
-        <p class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-base text-slate-800 shadow-sm">
-          <span class="font-semibold">Last updated</span>
-          <time id="last-updated"></time>
-        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <p class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-base text-slate-800 shadow-sm">
+            <span class="font-semibold">Last updated</span>
+            <time id="last-updated"></time>
+          </p>
+          <button
+            id="admin-login-btn"
+            type="button"
+            class="touch-target inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100"
+          >
+            Admin Login
+          </button>
+          <div id="admin-controls" class="hidden flex-wrap items-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+              Admin Mode
+            </span>
+            <button
+              id="add-task-btn"
+              type="button"
+              class="touch-target rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+            >
+              + Add Task
+            </button>
+            <button
+              id="export-data-btn"
+              type="button"
+              class="touch-target rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100"
+            >
+              Export data.js
+            </button>
+            <button
+              id="admin-logout-btn"
+              type="button"
+              class="touch-target rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-900 hover:bg-rose-100"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
 
         <details class="mt-6 rounded-xl border border-blue-200 bg-blue-50">
           <summary
@@ -269,6 +304,9 @@
           id="work-items"
           class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
         ></div>
+        <div id="scroll-sentinel" class="mt-6 flex justify-center py-4">
+          <p id="scroll-status" class="text-sm font-medium text-slate-600"></p>
+        </div>
       </section>
     </main>
 
@@ -285,6 +323,108 @@
         >Ayush Shetty</a>
       </p>
     </footer>
+
+    <div
+      id="admin-login-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-login-title"
+    >
+      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h2 id="admin-login-title" class="text-xl font-bold text-slate-900">
+          Admin Login
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Enter the admin password to add, edit, or remove tasks.
+        </p>
+        <form id="admin-login-form" class="mt-4 space-y-4">
+          <div>
+            <label for="admin-password-input" class="block text-sm font-semibold text-slate-800">
+              Password
+            </label>
+            <input
+              id="admin-password-input"
+              type="password"
+              required
+              placeholder="Enter admin password"
+              class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-blue-600 focus:outline-none"
+            />
+            <p id="admin-login-error" class="mt-1 hidden text-sm font-medium text-rose-700">
+              Incorrect password.
+            </p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button
+              id="admin-login-cancel"
+              type="button"
+              class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+              Login
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="task-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-modal-title"
+    >
+      <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+        <h2 id="task-modal-title" class="text-xl font-bold text-slate-900">
+          Add Task
+        </h2>
+        <form id="task-form" class="mt-4 space-y-3">
+          <input id="task-id-input" type="hidden" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="task-slno-input" class="block text-sm font-semibold text-slate-800">Sl. No.</label>
+              <input id="task-slno-input" type="text" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="task-status-input" class="block text-sm font-semibold text-slate-800">Status</label>
+              <select id="task-status-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="task-desc-input" class="block text-sm font-semibold text-slate-800">Description</label>
+            <textarea id="task-desc-input" rows="3" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="task-owner-input" class="block text-sm font-semibold text-slate-800">Owner</label>
+              <input id="task-owner-input" type="text" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="task-category-input" class="block text-sm font-semibold text-slate-800">Category</label>
+              <input id="task-category-input" type="text" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="task-date-input" class="block text-sm font-semibold text-slate-800">Target Date (YYYY-MM-DD or empty for TBD)</label>
+            <input id="task-date-input" type="date" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="task-modal-cancel" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <script src="data.js"></script>
     <script>
@@ -524,45 +664,123 @@
 
         content.append(identifier, fullDescription, fields);
         card.append(summary, content);
+        if (isAdmin) {
+          const adminBar = document.createElement("div");
+          adminBar.className = "mt-3 flex items-center gap-2 border-t border-slate-200 pt-3";
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openTaskModal(item);
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "rounded-md border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (confirm(`Delete task "${item.slNo}"?`)) {
+              itemsData = itemsData.filter((x) => x.id !== item.id);
+              saveItems();
+              render(false);
+            }
+          });
+          adminBar.append(editBtn, delBtn);
+          card.appendChild(adminBar);
+        }
         return card;
       }
 
-      function render() {
+      const STORAGE_KEY = "sankalpa_work_items_v1";
+      const ADMIN_AUTH_KEY = "sankalpa_admin_auth";
+      const ADMIN_PASSWORD = "sankalpa-admin";
+      const PAGE_SIZE = 9;
+
+      let itemsData = (() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch {}
+        return Array.isArray(WORK_ITEMS) ? [...WORK_ITEMS] : [];
+      })();
+      let isAdmin = localStorage.getItem(ADMIN_AUTH_KEY) === "1";
+      let loadedCount = PAGE_SIZE;
+      let currentFilteredItems = [];
+
+      function saveItems() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(itemsData));
+      }
+
+      function syncAdminUI() {
+        document.getElementById("admin-login-btn").classList.toggle("hidden", isAdmin);
+        const controls = document.getElementById("admin-controls");
+        controls.classList.toggle("hidden", !isAdmin);
+        controls.classList.toggle("flex", isAdmin);
+      }
+
+      function getFilteredItems() {
         const query = searchInput.value.trim().toLocaleLowerCase();
         const selectedOwner = ownerFilter.value;
-        const visibleItems = WORK_ITEMS.filter((item) => {
-          const searchable = [
-            item.slNo,
-            item.description,
-            item.owner,
-            item.status,
-            item.dateLabel,
-            item.category,
-          ]
-            .join(" ")
-            .toLocaleLowerCase();
-          return (
-            matchesSummaryFilter(item) &&
-            (!selectedOwner || item.owner === selectedOwner) &&
-            (!query || searchable.includes(query))
-          );
-        }).sort(compareItemsByPriority);
+        return itemsData
+          .filter((item) => {
+            const searchable = [
+              item.slNo,
+              item.description,
+              item.owner,
+              item.status,
+              item.dateLabel,
+              item.category,
+            ]
+              .join(" ")
+              .toLocaleLowerCase();
+            return (
+              matchesSummaryFilter(item) &&
+              (!selectedOwner || item.owner === selectedOwner) &&
+              (!query || searchable.includes(query))
+            );
+          })
+          .sort(compareItemsByPriority);
+      }
 
-        document.getElementById("total-count").textContent = WORK_ITEMS.length;
+      function updateScrollStatus() {
+        const statusEl = document.getElementById("scroll-status");
+        const shown = Math.min(loadedCount, currentFilteredItems.length);
+        if (currentFilteredItems.length === 0) {
+          statusEl.textContent = "";
+        } else if (shown < currentFilteredItems.length) {
+          statusEl.textContent = `Showing ${shown} of ${currentFilteredItems.length} tasks — scroll down to load more`;
+        } else {
+          statusEl.textContent = `All ${currentFilteredItems.length} tasks loaded`;
+        }
+      }
+
+      function render(resetPagination = true) {
+        if (resetPagination) {
+          loadedCount = PAGE_SIZE;
+        }
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        const selectedOwner = ownerFilter.value;
+        currentFilteredItems = getFilteredItems();
+
+        document.getElementById("total-count").textContent = itemsData.length;
         document.getElementById("urgent-count").textContent =
-          WORK_ITEMS.filter(isUrgentOrDueSoon).length;
+          itemsData.filter(isUrgentOrDueSoon).length;
         document.getElementById("pending-count").textContent =
-          WORK_ITEMS.filter((item) => !isCompleted(item)).length;
+          itemsData.filter((item) => !isCompleted(item)).length;
         document.getElementById("completed-count").textContent =
-          WORK_ITEMS.filter(isCompleted).length;
+          itemsData.filter(isCompleted).length;
         document.getElementById("results-count").textContent =
-          `Showing ${visibleItems.length} of ${WORK_ITEMS.length} work items`;
+          `Showing ${Math.min(loadedCount, currentFilteredItems.length)} of ${currentFilteredItems.length} matching (${itemsData.length} total)`;
 
         const workItems = document.getElementById("work-items");
-        workItems.replaceChildren(...visibleItems.map(createExpandableCard));
+        const slice = currentFilteredItems.slice(0, loadedCount);
+        workItems.replaceChildren(...slice.map(createExpandableCard));
         document
           .getElementById("empty-state")
-          .classList.toggle("hidden", visibleItems.length > 0);
+          .classList.toggle("hidden", currentFilteredItems.length > 0);
+        updateScrollStatus();
 
         summaryCards.forEach((card) => {
           card.setAttribute(
@@ -579,6 +797,126 @@
           ),
         );
       }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && loadedCount < currentFilteredItems.length) {
+            const prevCount = loadedCount;
+            loadedCount = Math.min(loadedCount + PAGE_SIZE, currentFilteredItems.length);
+            const workItems = document.getElementById("work-items");
+            currentFilteredItems
+              .slice(prevCount, loadedCount)
+              .forEach((item) => workItems.appendChild(createExpandableCard(item)));
+            document.getElementById("results-count").textContent =
+              `Showing ${loadedCount} of ${currentFilteredItems.length} matching (${itemsData.length} total)`;
+            updateScrollStatus();
+          }
+        },
+        { rootMargin: "150px" },
+      );
+      observer.observe(document.getElementById("scroll-sentinel"));
+
+      // Admin Login & Task Modal Handlers
+      const loginModal = document.getElementById("admin-login-modal");
+      const taskModal = document.getElementById("task-modal");
+
+      document.getElementById("admin-login-btn").addEventListener("click", () => {
+        document.getElementById("admin-login-error").classList.add("hidden");
+        document.getElementById("admin-password-input").value = "";
+        loginModal.classList.remove("hidden");
+        loginModal.classList.add("flex");
+      });
+      document.getElementById("admin-login-cancel").addEventListener("click", () => {
+        loginModal.classList.add("hidden");
+        loginModal.classList.remove("flex");
+      });
+      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById("admin-password-input").value;
+        if (pwd === ADMIN_PASSWORD) {
+          isAdmin = true;
+          localStorage.setItem(ADMIN_AUTH_KEY, "1");
+          loginModal.classList.add("hidden");
+          loginModal.classList.remove("flex");
+          syncAdminUI();
+          render(false);
+        } else {
+          document.getElementById("admin-login-error").classList.remove("hidden");
+        }
+      });
+      document.getElementById("admin-logout-btn").addEventListener("click", () => {
+        isAdmin = false;
+        localStorage.removeItem(ADMIN_AUTH_KEY);
+        syncAdminUI();
+        render(false);
+      });
+
+      function openTaskModal(item = null) {
+        document.getElementById("task-modal-title").textContent = item ? "Edit Task" : "Add Task";
+        document.getElementById("task-id-input").value = item ? item.id : "";
+        document.getElementById("task-slno-input").value = item ? item.slNo : "";
+        document.getElementById("task-status-input").value = item ? item.status : "Pending";
+        document.getElementById("task-desc-input").value = item ? item.description : "";
+        document.getElementById("task-owner-input").value = item ? item.owner : "";
+        document.getElementById("task-category-input").value = item ? item.category : "";
+        document.getElementById("task-date-input").value = item && item.targetDate ? item.targetDate : "";
+        taskModal.classList.remove("hidden");
+        taskModal.classList.add("flex");
+      }
+
+      document.getElementById("add-task-btn").addEventListener("click", () => openTaskModal());
+      document.getElementById("task-modal-cancel").addEventListener("click", () => {
+        taskModal.classList.add("hidden");
+        taskModal.classList.remove("flex");
+      });
+      document.getElementById("task-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("task-id-input").value;
+        const slNo = document.getElementById("task-slno-input").value.trim();
+        const status = document.getElementById("task-status-input").value;
+        const description = document.getElementById("task-desc-input").value.trim();
+        const owner = document.getElementById("task-owner-input").value.trim();
+        const category = document.getElementById("task-category-input").value.trim();
+        const targetDate = document.getElementById("task-date-input").value;
+        const dateLabel = targetDate
+          ? targetDate.split("-").reverse().join(".")
+          : "TBD";
+
+        if (id) {
+          const idx = itemsData.findIndex((x) => x.id === id);
+          if (idx !== -1) {
+            itemsData[idx] = { ...itemsData[idx], slNo, status, description, owner, category, targetDate: targetDate || null, dateLabel };
+          }
+        } else {
+          itemsData.unshift({
+            id: `task-${Date.now()}`,
+            slNo,
+            description,
+            owner,
+            status,
+            targetDate: targetDate || null,
+            dateLabel,
+            category,
+          });
+        }
+        saveItems();
+        taskModal.classList.add("hidden");
+        taskModal.classList.remove("flex");
+        render(false);
+      });
+
+      document.getElementById("export-data-btn").addEventListener("click", () => {
+        const content = `const WORK_ITEMS = ${JSON.stringify(itemsData, null, 2)};\n`;
+        const blob = new Blob([content], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "data.js";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      syncAdminUI();
 
       summaryCards.forEach((card) => {
         card.addEventListener("click", () => {
