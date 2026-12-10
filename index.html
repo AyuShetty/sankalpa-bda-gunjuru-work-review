@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta
+      name="description"
+      content="A clear, accessible tracker for BDA Gunjuru work review committee action items."
+    />
+    <title>Sankalpa - BDA Gunjuru work review committee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        font-size: 18px;
+      }
+
+      body {
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.6;
+      }
+
+      .page-gutter {
+        padding-left: max(1rem, calc(1rem + env(safe-area-inset-left)));
+        padding-right: max(1rem, calc(1rem + env(safe-area-inset-right)));
+      }
+
+      @media (min-width: 640px) {
+        .page-gutter {
+          padding-left: max(1.5rem, calc(1.5rem + env(safe-area-inset-left)));
+          padding-right: max(1.5rem, calc(1.5rem + env(safe-area-inset-right)));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .page-gutter {
+          padding-left: max(2rem, calc(2rem + env(safe-area-inset-left)));
+          padding-right: max(2rem, calc(2rem + env(safe-area-inset-right)));
+        }
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .touch-target {
+        min-height: 48px;
+      }
+
+      .summary-card {
+        min-height: 112px;
+      }
+
+      .summary-card[aria-pressed="true"] {
+        outline: 3px solid #1d4ed8;
+        outline-offset: 2px;
+      }
+
+      .summary-card {
+        border-top-width: 4px;
+      }
+
+      .summary-card[data-filter="all"] {
+        border-top-color: #475569;
+      }
+
+      .summary-card[data-filter="urgent"] {
+        border-top-color: #be123c;
+      }
+
+      .summary-card[data-filter="pending"] {
+        border-top-color: #1d4ed8;
+      }
+
+      .summary-card[data-filter="completed"] {
+        border-top-color: #047857;
+      }
+
+      .task-mobile {
+        display: block;
+      }
+
+      .task-desktop {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .task-mobile {
+          display: none;
+        }
+
+        .task-desktop {
+          display: block;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <a
+      href="#main-content"
+      class="sr-only z-50 rounded bg-white p-3 text-blue-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Skip to work items
+    </a>
+
+    <header class="border-b border-slate-200 bg-gradient-to-br from-blue-50 via-white to-teal-50">
+      <div class="page-gutter mx-auto max-w-7xl py-6 sm:py-8">
+        <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-sm font-bold uppercase tracking-[0.1em] text-blue-900">
+          <span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-teal-600"></span>
+          Work review tracker
+        </p>
+        <h1 class="max-w-4xl tracking-tight text-slate-950">
+          <span class="block text-4xl font-extrabold leading-tight sm:text-5xl">
+            Sankalpa
+          </span>
+          <span class="mt-1 block text-xl font-semibold leading-snug text-slate-700 sm:text-2xl">
+            - BDA Gunjuru work review committee
+          </span>
+        </h1>
+        <p class="mt-3 max-w-2xl text-lg text-slate-700">
+          A clear view of community work, owners, and deadlines.
+        </p>
+        <p class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-base text-slate-800 shadow-sm">
+          <span class="font-semibold">Last updated</span>
+          <time id="last-updated"></time>
+        </p>
+
+        <details class="mt-6 rounded-xl border border-blue-200 bg-blue-50">
+          <summary
+            class="touch-target cursor-pointer px-5 py-3 font-semibold text-blue-950"
+          >
+            How to use this tracker
+          </summary>
+          <div class="px-5 pb-5 text-slate-800">
+            <p>
+              Select a summary card to narrow the work items. Search by work
+              description, owner, or status, or choose a process owner from the
+              list. Use “Reset filters” to see all items again. Days left update
+              automatically using your device’s local date.
+            </p>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main-content" class="page-gutter mx-auto max-w-7xl py-6 sm:py-8">
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="mb-4 text-2xl font-bold">
+          Work overview
+        </h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            <span class="block text-base font-semibold text-slate-700">Total Tasks</span>
+            <span id="total-count" class="mt-1 block text-3xl font-extrabold text-slate-900">0</span>
+          </button>
+          <button
+            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            type="button"
+            data-filter="urgent"
+            aria-pressed="false"
+          >
+            <span class="block text-base font-semibold text-slate-700">Urgent / Due Soon</span>
+            <span id="urgent-count" class="mt-1 block text-3xl font-extrabold text-rose-800">0</span>
+          </button>
+          <button
+            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            type="button"
+            data-filter="pending"
+            aria-pressed="false"
+          >
+            <span class="block text-base font-semibold text-slate-700">Pending / Review</span>
+            <span id="pending-count" class="mt-1 block text-3xl font-extrabold text-blue-900">0</span>
+          </button>
+          <button
+            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            type="button"
+            data-filter="completed"
+            aria-pressed="false"
+          >
+            <span class="block text-base font-semibold text-slate-700">Completed</span>
+            <span id="completed-count" class="mt-1 block text-3xl font-extrabold text-emerald-800">0</span>
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="filters-heading" class="mt-9">
+        <h2 id="filters-heading" class="mb-4 text-2xl font-bold">Find work</h2>
+        <div class="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,2fr)_minmax(220px,1fr)_auto] lg:items-end">
+          <div>
+            <label for="search-input" class="mb-1 block font-semibold">
+              Search work
+            </label>
+            <input
+              id="search-input"
+              class="touch-target w-full rounded-lg border border-slate-400 bg-white px-4 text-slate-950 placeholder:text-slate-600 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700"
+              type="search"
+              placeholder="Search work like 'borewell', 'lift', 'EWS'..."
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label for="owner-filter" class="mb-1 block font-semibold">
+              Process Owner
+            </label>
+            <select
+              id="owner-filter"
+              class="touch-target w-full rounded-lg border border-slate-400 bg-white px-4 text-slate-950 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700"
+            >
+              <option value="">All owners</option>
+            </select>
+          </div>
+          <button
+            id="reset-filters"
+            class="touch-target hidden rounded-lg border border-slate-500 px-5 font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:mb-0"
+            type="button"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="mt-6 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+        aria-label="Days-left color guide"
+      >
+        <h2 class="mb-3 text-lg font-bold">Days-left color guide</h2>
+        <ul class="flex flex-wrap gap-2">
+          <li><span class="inline-flex min-h-9 items-center rounded-full border border-red-300 bg-red-100 px-3 text-sm font-bold text-red-900">Overdue / 0–3 days / Immediate</span></li>
+          <li><span class="inline-flex min-h-9 items-center rounded-full border border-amber-300 bg-amber-100 px-3 text-sm font-bold text-amber-950">4–7 days</span></li>
+          <li><span class="inline-flex min-h-9 items-center rounded-full border border-blue-300 bg-blue-100 px-3 text-sm font-bold text-blue-950">8–14 days</span></li>
+          <li><span class="inline-flex min-h-9 items-center rounded-full border border-emerald-300 bg-emerald-100 px-3 text-sm font-bold text-emerald-950">15+ days</span></li>
+          <li><span class="inline-flex min-h-9 items-center rounded-full border border-slate-300 bg-slate-100 px-3 text-sm font-bold text-slate-800">Timeline pending</span></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="work-heading" class="mt-9">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="work-heading" class="text-2xl font-bold">Work items</h2>
+          <p id="results-count" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-base font-medium text-slate-700" aria-live="polite"></p>
+          <p class="basis-full text-sm text-slate-600 sm:basis-auto">
+            Priority: TBD first, then immediate and nearest deadlines
+          </p>
+        </div>
+        <p id="empty-state" class="hidden rounded-xl border border-slate-300 bg-white p-6 text-slate-800">
+          No work items match your filters. Try changing your search or reset
+          filters.
+        </p>
+        <div id="mobile-items" class="task-mobile space-y-4"></div>
+        <div id="desktop-items" class="task-desktop overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full table-fixed border-collapse text-left">
+            <caption class="sr-only">
+              BDA Gunjuru work review committee tasks and their owners, statuses, target dates, and days left
+            </caption>
+            <thead class="bg-slate-100 text-slate-900">
+              <tr>
+                <th scope="col" class="w-[36%] px-5 py-4 font-bold">Description of work</th>
+                <th scope="col" class="w-[15%] px-4 py-4 font-bold">Process owner</th>
+                <th scope="col" class="w-[17%] px-4 py-4 font-bold">Current status</th>
+                <th scope="col" class="w-[14%] px-4 py-4 font-bold">Target date</th>
+                <th scope="col" class="w-[18%] px-4 py-4 font-bold">Days left</th>
+              </tr>
+            </thead>
+            <tbody id="desktop-rows" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-gutter mt-12 border-t border-slate-200 bg-white py-7 text-center text-base text-slate-800">
+      <p>
+        Made &amp; maintained with
+        <span role="img" aria-label="love">❤️</span>
+        by
+        <a
+          class="font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          href="https://ayushetty.me"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Ayush Shetty</a>
+      </p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script>
+      const searchInput = document.getElementById("search-input");
+      const ownerFilter = document.getElementById("owner-filter");
+      const resetButton = document.getElementById("reset-filters");
+      const summaryCards = [...document.querySelectorAll(".summary-card")];
+      let activeSummaryFilter = "all";
+
+      document.getElementById("last-updated").textContent = LAST_UPDATED;
+
+      const owners = [...new Set(WORK_ITEMS.map((item) => item.owner))].sort(
+        (a, b) => a.localeCompare(b),
+      );
+      owners.forEach((owner) => {
+        const option = document.createElement("option");
+        option.value = owner;
+        option.textContent = owner;
+        ownerFilter.append(option);
+      });
+
+      function getDaysUntil(item, today = new Date()) {
+        if (!item.targetDate) return null;
+        const [year, month, day] = item.targetDate.split("-").map(Number);
+        const target = new Date(year, month - 1, day);
+        const localToday = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate(),
+        );
+        return Math.round((target - localToday) / 86400000);
+      }
+
+      function getDueInfo(item) {
+        if (!item.targetDate) {
+          if (item.dateLabel === "Immediate") {
+            return {
+              label: "Urgent",
+              classes: "border-red-300 bg-red-100 text-red-900",
+            };
+          }
+          return {
+            label: "Timeline Pending",
+            classes: "border-slate-300 bg-slate-100 text-slate-800",
+          };
+        }
+
+        const days = getDaysUntil(item);
+        if (days < 0) {
+          return {
+            label: `Overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`,
+            classes: "border-red-300 bg-red-100 text-red-900",
+          };
+        }
+        if (days <= 3) {
+          return {
+            label: `${days} ${days === 1 ? "day" : "days"} left`,
+            classes: "border-red-300 bg-red-100 text-red-900",
+          };
+        }
+        if (days <= 7) {
+          return {
+            label: `${days} ${days === 1 ? "day" : "days"} left`,
+            classes: "border-amber-300 bg-amber-100 text-amber-950",
+          };
+        }
+        if (days <= 14) {
+          return {
+            label: `${days} days left`,
+            classes: "border-blue-300 bg-blue-100 text-blue-950",
+          };
+        }
+        return {
+          label: `${days} days left`,
+          classes: "border-emerald-300 bg-emerald-100 text-emerald-950",
+        };
+      }
+
+      function isUrgentOrDueSoon(item) {
+        if (!item.targetDate) return item.dateLabel === "Immediate";
+        return getDaysUntil(item) <= 7;
+      }
+
+      function compareItemsByPriority(a, b) {
+        const getGroup = (item) => {
+          if (item.dateLabel === "TBD") return 0;
+          if (!item.targetDate) return 1;
+          return 2;
+        };
+        const groupDifference = getGroup(a) - getGroup(b);
+        if (groupDifference !== 0) return groupDifference;
+        if (a.targetDate && b.targetDate) {
+          return getDaysUntil(a) - getDaysUntil(b);
+        }
+        return 0;
+      }
+
+      function isCompleted(item) {
+        return item.status.toLowerCase() === "completed";
+      }
+
+      function getStatusClasses(status) {
+        const normalized = status.toLowerCase();
+        if (normalized === "completed") {
+          return "border-emerald-300 bg-emerald-50 text-emerald-950";
+        }
+        if (normalized.includes("action required")) {
+          return "border-red-300 bg-red-50 text-red-950";
+        }
+        if (normalized.includes("timeline due")) {
+          return "border-amber-300 bg-amber-50 text-amber-950";
+        }
+        if (normalized.includes("feasibility")) {
+          return "border-violet-300 bg-violet-50 text-violet-950";
+        }
+        if (normalized.includes("follow-up")) {
+          return "border-cyan-300 bg-cyan-50 text-cyan-950";
+        }
+        if (normalized.includes("review")) {
+          return "border-blue-300 bg-blue-50 text-blue-950";
+        }
+        return "border-slate-300 bg-slate-100 text-slate-900";
+      }
+
+      function matchesSummaryFilter(item) {
+        if (activeSummaryFilter === "urgent") return isUrgentOrDueSoon(item);
+        if (activeSummaryFilter === "pending") return !isCompleted(item);
+        if (activeSummaryFilter === "completed") return isCompleted(item);
+        return true;
+      }
+
+      function createBadge(label, classes) {
+        const badge = document.createElement("span");
+        badge.className = `inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-sm font-bold ${classes}`;
+        badge.textContent = label;
+        return badge;
+      }
+
+      function createMobileCard(item) {
+        const card = document.createElement("article");
+        card.className = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
+
+        const identifier = document.createElement("p");
+        identifier.className = "mb-2 text-sm font-bold uppercase tracking-wide text-slate-600";
+        identifier.textContent = `Item ${item.slNo} · ${item.category}`;
+
+        const description = document.createElement("h3");
+        description.className = "text-lg font-bold leading-snug";
+        description.textContent = item.description;
+
+        const fields = document.createElement("dl");
+        fields.className = "mt-4 grid grid-cols-1 gap-3";
+
+        const ownerRow = document.createElement("div");
+        ownerRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Process owner</dt>`;
+        const ownerValue = document.createElement("dd");
+        ownerValue.className = "font-medium";
+        ownerValue.textContent = item.owner;
+        ownerRow.append(ownerValue);
+
+        const statusRow = document.createElement("div");
+        statusRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Current status</dt>`;
+        const statusValue = document.createElement("dd");
+        statusValue.append(
+          createBadge(item.status, getStatusClasses(item.status)),
+        );
+        statusRow.append(statusValue);
+
+        const dateRow = document.createElement("div");
+        dateRow.innerHTML = `<dt class="text-sm font-semibold text-slate-600">Target date</dt>`;
+        const dateValue = document.createElement("dd");
+        dateValue.className = "font-medium";
+        dateValue.textContent = item.dateLabel;
+        dateRow.append(dateValue);
+
+        const due = getDueInfo(item);
+        const daysRow = document.createElement("div");
+        daysRow.className = "flex flex-wrap items-center gap-2";
+        const daysLabel = document.createElement("dt");
+        daysLabel.className = "text-sm font-semibold text-slate-600";
+        daysLabel.textContent = "Days left";
+        const daysValue = document.createElement("dd");
+        daysValue.append(createBadge(due.label, due.classes));
+        daysRow.append(daysLabel, daysValue);
+        fields.append(ownerRow, statusRow, dateRow, daysRow);
+        card.append(identifier, description, fields);
+        return card;
+      }
+
+      function createDesktopRow(item) {
+        const row = document.createElement("tr");
+        const due = getDueInfo(item);
+        const values = [
+          item.description,
+          item.owner,
+          item.status,
+          item.dateLabel,
+        ];
+        values.forEach((value, index) => {
+          const cell = document.createElement("td");
+          cell.className = "break-words px-4 py-4 align-top";
+          if (index === 0) {
+            const identifier = document.createElement("span");
+            identifier.className = "mb-1 block text-sm font-bold text-slate-600";
+            identifier.textContent = `Item ${item.slNo} · ${item.category}`;
+            const description = document.createElement("span");
+            description.className = "font-medium";
+            description.textContent = value;
+            cell.append(identifier, description);
+          } else if (index === 2) {
+            cell.append(
+              createBadge(value, getStatusClasses(item.status)),
+            );
+          } else {
+            cell.textContent = value;
+          }
+          row.append(cell);
+        });
+        const daysCell = document.createElement("td");
+        daysCell.className = "px-4 py-4 align-top";
+        daysCell.append(createBadge(due.label, due.classes));
+        row.append(daysCell);
+        return row;
+      }
+
+      function render() {
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        const selectedOwner = ownerFilter.value;
+        const visibleItems = WORK_ITEMS.filter((item) => {
+          const searchable = [
+            item.slNo,
+            item.description,
+            item.owner,
+            item.status,
+            item.dateLabel,
+            item.category,
+          ]
+            .join(" ")
+            .toLocaleLowerCase();
+          return (
+            matchesSummaryFilter(item) &&
+            (!selectedOwner || item.owner === selectedOwner) &&
+            (!query || searchable.includes(query))
+          );
+        }).sort(compareItemsByPriority);
+
+        document.getElementById("total-count").textContent = WORK_ITEMS.length;
+        document.getElementById("urgent-count").textContent =
+          WORK_ITEMS.filter(isUrgentOrDueSoon).length;
+        document.getElementById("pending-count").textContent =
+          WORK_ITEMS.filter((item) => !isCompleted(item)).length;
+        document.getElementById("completed-count").textContent =
+          WORK_ITEMS.filter(isCompleted).length;
+        document.getElementById("results-count").textContent =
+          `Showing ${visibleItems.length} of ${WORK_ITEMS.length} work items`;
+
+        const mobileItems = document.getElementById("mobile-items");
+        const desktopRows = document.getElementById("desktop-rows");
+        mobileItems.replaceChildren(...visibleItems.map(createMobileCard));
+        desktopRows.replaceChildren(...visibleItems.map(createDesktopRow));
+        document
+          .getElementById("empty-state")
+          .classList.toggle("hidden", visibleItems.length > 0);
+
+        summaryCards.forEach((card) => {
+          card.setAttribute(
+            "aria-pressed",
+            String(card.dataset.filter === activeSummaryFilter),
+          );
+        });
+        resetButton.classList.toggle(
+          "hidden",
+          !(
+            activeSummaryFilter !== "all" ||
+            query ||
+            selectedOwner
+          ),
+        );
+      }
+
+      summaryCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          activeSummaryFilter = card.dataset.filter;
+          render();
+        });
+      });
+      searchInput.addEventListener("input", render);
+      ownerFilter.addEventListener("change", render);
+      resetButton.addEventListener("click", () => {
+        activeSummaryFilter = "all";
+        searchInput.value = "";
+        ownerFilter.value = "";
+        render();
+        searchInput.focus();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
