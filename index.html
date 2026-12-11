@@ -1110,6 +1110,7 @@
 
       function renderStatusChips() {
         const container = document.getElementById("status-chips");
+        if (!container) return;
         const statuses = ["", ...getAllStatusOptions()];
         const chips = statuses.map((st) => {
           const btn = document.createElement("button");
@@ -1136,6 +1137,7 @@
 
       function renderCategoryChips() {
         const container = document.getElementById("category-chips");
+        if (!container) return;
         const categories = [...new Set(itemsData.map((i) => i.category).filter(Boolean))].sort();
         const chips = ["", ...categories].map((cat) => {
           const btn = document.createElement("button");
