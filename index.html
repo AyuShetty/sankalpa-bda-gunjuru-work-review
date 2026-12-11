@@ -177,6 +177,20 @@
     </style>
   </head>
   <body class="min-h-screen">
+    <div
+      id="loading-screen"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50 transition-opacity duration-300"
+      aria-live="polite"
+    >
+      <img
+        src="/logo.png"
+        alt="Sankalpa Logo"
+        class="h-24 w-24 rounded-2xl border border-slate-200 bg-white object-contain p-2 shadow-md animate-pulse"
+      />
+      <p class="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-slate-700">
+        Sankalpa &middot; Loading work items...
+      </p>
+    </div>
     <a
       href="#main-content"
       class="sr-only z-50 rounded bg-white p-3 text-blue-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -1176,6 +1190,13 @@
           }
         } catch {
           // Fallback to static data.js when running without /api
+          render(true);
+        } finally {
+          const loader = document.getElementById("loading-screen");
+          if (loader) {
+            loader.classList.add("opacity-0", "pointer-events-none");
+            setTimeout(() => loader.remove(), 320);
+          }
         }
       }
 
