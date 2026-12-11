@@ -288,7 +288,7 @@
               id="status-filter"
               class="touch-target w-full rounded-lg border border-slate-400 bg-white px-4 text-slate-950 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700"
             >
-              <option value="">All statuses</option>
+              <option value="">All</option>
             </select>
           </div>
           <div>
@@ -299,7 +299,7 @@
               id="owner-filter"
               class="touch-target w-full rounded-lg border border-slate-400 bg-white px-4 text-slate-950 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700"
             >
-              <option value="">All owners</option>
+              <option value="">All</option>
             </select>
           </div>
           <button
@@ -1047,7 +1047,7 @@
           (a, b) => a.localeCompare(b),
         );
         const ownerOptions = [
-          Object.assign(document.createElement("option"), { value: "", textContent: "All owners" }),
+          Object.assign(document.createElement("option"), { value: "", textContent: "All" }),
           ...owners.map((owner) =>
             Object.assign(document.createElement("option"), { value: owner, textContent: owner }),
           ),
@@ -1058,7 +1058,7 @@
         const prevStatus = activeStatusFilter || statusFilter.value;
         const statuses = getAllStatusOptions();
         const statusOptions = [
-          Object.assign(document.createElement("option"), { value: "", textContent: "All statuses" }),
+          Object.assign(document.createElement("option"), { value: "", textContent: "All" }),
           ...statuses.map((status) =>
             Object.assign(document.createElement("option"), { value: status, textContent: status }),
           ),
