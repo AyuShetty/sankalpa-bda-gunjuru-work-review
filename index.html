@@ -273,7 +273,7 @@
         </p>
         <div
           id="work-items"
-          class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
         ></div>
         <div id="scroll-sentinel" class="mt-6 flex justify-center py-4">
           <p id="scroll-status" class="text-sm font-medium text-slate-600"></p>
@@ -537,11 +537,11 @@
       function createExpandableCard(item) {
         const card = document.createElement("details");
         card.className =
-          "task-card self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition";
+          "task-card h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition";
 
         const summary = document.createElement("summary");
         summary.className =
-          "task-card-summary touch-target cursor-pointer list-none p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 sm:p-5";
+          "task-card-summary touch-target flex h-full min-h-[140px] cursor-pointer list-none flex-col justify-between p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 sm:p-5";
 
         const colonIdx = item.description.indexOf(":");
         const shortCategory =
@@ -551,7 +551,7 @@
 
         const title = document.createElement("span");
         title.className =
-          "task-title-preview block text-lg font-bold leading-snug text-slate-950";
+          "task-title-preview line-clamp-2 block text-lg font-bold leading-snug text-slate-950";
         title.textContent = `#${item.slNo} · ${shortCategory}`;
 
         const due = getDueInfo(item);
