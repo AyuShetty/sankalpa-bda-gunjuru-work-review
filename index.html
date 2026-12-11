@@ -236,57 +236,32 @@
         <h2 id="summary-heading" class="mb-4 text-2xl font-bold">
           Work overview
         </h2>
-        <div class="flex gap-3 overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 md:grid-cols-3 lg:grid-cols-5">
-          <button
-            class="summary-card touch-target min-w-[152px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            type="button"
-            data-filter="all"
-            aria-pressed="true"
-          >
-            <span class="block text-sm sm:text-base font-semibold text-slate-700">Total Tasks</span>
-            <span id="total-count" class="mt-1 block text-3xl font-extrabold text-slate-900">0</span>
-            <span class="mt-1 block text-xs font-medium text-slate-500">All action items</span>
-          </button>
-          <button
-            class="summary-card touch-target min-w-[152px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
-            type="button"
-            data-filter="urgent"
-            aria-pressed="false"
-          >
-            <span class="block text-sm sm:text-base font-semibold text-slate-700">Urgent / Due Soon</span>
-            <span id="urgent-count" class="mt-1 block text-3xl font-extrabold text-rose-800">0</span>
-            <span class="mt-1 block text-xs font-medium text-slate-500">Immediate or &le;7 days</span>
-          </button>
-          <button
-            class="summary-card touch-target min-w-[152px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            type="button"
-            data-filter="pending"
-            aria-pressed="false"
-          >
-            <span class="block text-sm sm:text-base font-semibold text-slate-700">Pending / Review</span>
-            <span id="pending-count" class="mt-1 block text-3xl font-extrabold text-blue-900">0</span>
-            <span class="mt-1 block text-xs font-medium text-slate-500">Awaiting action/review</span>
-          </button>
-          <button
-            class="summary-card touch-target min-w-[152px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-            type="button"
-            data-filter="in_progress"
-            aria-pressed="false"
-          >
-            <span class="block text-sm sm:text-base font-semibold text-slate-700">In Progress</span>
-            <span id="in-progress-count" class="mt-1 block text-3xl font-extrabold text-amber-700">0</span>
-            <span class="mt-1 block text-xs font-medium text-slate-500">Active work underway</span>
-          </button>
-          <button
-            class="summary-card touch-target min-w-[152px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-            type="button"
-            data-filter="completed"
-            aria-pressed="false"
-          >
-            <span class="block text-sm sm:text-base font-semibold text-slate-700">Completed</span>
-            <span id="completed-count" class="mt-1 block text-3xl font-extrabold text-emerald-800">0</span>
-            <span class="mt-1 block text-xs font-medium text-slate-500">Finished items</span>
-          </button>
+        <div class="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-slate-200">
+          <div class="lg:pr-4">
+            <span class="block text-xs sm:text-sm font-semibold text-slate-600">Total Tasks</span>
+            <span id="total-count" class="mt-0.5 block text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+            <span class="mt-0.5 block text-xs text-slate-500">All action items</span>
+          </div>
+          <div class="lg:px-4">
+            <span class="block text-xs sm:text-sm font-semibold text-slate-600">Urgent / Due Soon</span>
+            <span id="urgent-count" class="mt-0.5 block text-2xl sm:text-3xl font-extrabold text-rose-800">0</span>
+            <span class="mt-0.5 block text-xs text-slate-500">Immediate or &le;7 days</span>
+          </div>
+          <div class="lg:px-4">
+            <span class="block text-xs sm:text-sm font-semibold text-slate-600">Pending / Review</span>
+            <span id="pending-count" class="mt-0.5 block text-2xl sm:text-3xl font-extrabold text-blue-900">0</span>
+            <span class="mt-0.5 block text-xs text-slate-500">Awaiting action/review</span>
+          </div>
+          <div class="lg:px-4">
+            <span class="block text-xs sm:text-sm font-semibold text-slate-600">In Progress</span>
+            <span id="in-progress-count" class="mt-0.5 block text-2xl sm:text-3xl font-extrabold text-amber-700">0</span>
+            <span class="mt-0.5 block text-xs text-slate-500">Active work underway</span>
+          </div>
+          <div class="col-span-2 sm:col-span-1 lg:pl-4">
+            <span class="block text-xs sm:text-sm font-semibold text-slate-600">Completed</span>
+            <span id="completed-count" class="mt-0.5 block text-2xl sm:text-3xl font-extrabold text-emerald-800">0</span>
+            <span class="mt-0.5 block text-xs text-slate-500">Finished items</span>
+          </div>
         </div>
       </section>
 
@@ -1564,22 +1539,7 @@
       renderCategoryChips();
       loadTasksFromServer();
 
-      summaryCards.forEach((card) => {
-        card.addEventListener("click", () => {
-          const filter = card.dataset.filter;
-          activeSummaryFilter = filter;
-          if (filter === "in_progress") {
-            activeStatusFilter = "In Progress";
-          } else if (filter === "completed") {
-            activeStatusFilter = "Completed";
-          } else {
-            activeStatusFilter = "";
-          }
-          statusFilter.value = activeStatusFilter;
-          renderStatusChips();
-          render(true);
-        });
-      });
+      // Summary overview is non-clickable by design
       statusFilter.addEventListener("change", () => applyStatusSelection(statusFilter.value));
       searchInput.addEventListener("input", () => render(true));
       ownerFilter.addEventListener("change", () => render(true));
