@@ -211,9 +211,9 @@
         <h2 id="summary-heading" class="mb-4 text-2xl font-bold">
           Work overview
         </h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="flex gap-3 overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           <button
-            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            class="summary-card touch-target min-w-[155px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             type="button"
             data-filter="all"
             aria-pressed="true"
@@ -222,7 +222,7 @@
             <span id="total-count" class="mt-1 block text-3xl font-extrabold text-slate-900">0</span>
           </button>
           <button
-            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            class="summary-card touch-target min-w-[155px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
             type="button"
             data-filter="urgent"
             aria-pressed="false"
@@ -231,7 +231,7 @@
             <span id="urgent-count" class="mt-1 block text-3xl font-extrabold text-rose-800">0</span>
           </button>
           <button
-            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            class="summary-card touch-target min-w-[155px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             type="button"
             data-filter="pending"
             aria-pressed="false"
@@ -240,7 +240,7 @@
             <span id="pending-count" class="mt-1 block text-3xl font-extrabold text-blue-900">0</span>
           </button>
           <button
-            class="summary-card touch-target rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            class="summary-card touch-target min-w-[155px] shrink-0 snap-start sm:min-w-0 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
             type="button"
             data-filter="completed"
             aria-pressed="false"
