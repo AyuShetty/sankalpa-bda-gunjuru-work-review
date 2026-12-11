@@ -43,9 +43,24 @@
       }
 
       body {
-        background: #f8fafc;
+        background-color: #f8fafc;
+        background-image: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.06) 0px, transparent 50%);
         color: #0f172a;
         line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .task-card {
+        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      }
+      .task-card:not([open]):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      }
+      .summary-card[aria-pressed="true"] {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
       }
 
       .page-gutter {
