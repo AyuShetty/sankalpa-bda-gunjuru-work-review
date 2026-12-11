@@ -32,6 +32,7 @@ function normalizeStatus(status) {
   const raw = String(status || "").trim();
   const lower = raw.toLowerCase();
   if (lower === "in_progress" || lower === "in progress") return "In Progress";
+  if (lower === "urgent") return "Urgent";
   if (lower === "pending") return "Pending";
   if (lower === "completed") return "Completed";
   return raw || "Pending";
