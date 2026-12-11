@@ -543,19 +543,34 @@
         summary.className =
           "task-card-summary touch-target cursor-pointer list-none p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-700 sm:p-5";
 
+        const colonIdx = item.description.indexOf(":");
+        const shortCategory =
+          colonIdx > 0
+            ? item.description.slice(0, colonIdx).trim()
+            : item.category || item.description;
+
         const title = document.createElement("span");
         title.className =
           "task-title-preview block text-lg font-bold leading-snug text-slate-950";
-        title.textContent = item.description;
+        title.textContent = `#${item.slNo} · ${shortCategory}`;
 
         const due = getDueInfo(item);
         const summaryFooter = document.createElement("span");
         summaryFooter.className =
           "mt-3 flex flex-wrap items-center justify-between gap-2";
 
+        const metaLeft = document.createElement("span");
+        metaLeft.className = "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm";
+
         const owner = document.createElement("span");
         owner.className = "font-semibold text-blue-900";
         owner.textContent = `Owner: ${item.owner}`;
+
+        const dateEl = document.createElement("span");
+        dateEl.className = "font-medium text-slate-700";
+        dateEl.textContent = `Date: ${item.dateLabel}`;
+
+        metaLeft.append(owner, dateEl);
 
         const indicatorGroup = document.createElement("span");
         indicatorGroup.className = "inline-flex items-center gap-2";
@@ -587,7 +602,7 @@
         chevronPath.setAttribute("stroke-width", "1.8");
         chevron.append(chevronPath);
         indicatorGroup.append(chevron);
-        summaryFooter.append(owner, indicatorGroup);
+        summaryFooter.append(metaLeft, indicatorGroup);
         summary.append(title, summaryFooter);
 
         const content = document.createElement("div");
