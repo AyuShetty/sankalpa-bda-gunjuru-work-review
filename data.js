@@ -252,4 +252,5 @@ const WORK_ITEMS = [
   },
 ];
 
-const LAST_UPDATED = "10 December 2026";
+const LAST_UPDATED = "11 Dec 2026";
+const LAST_UPDATED_ISO = "2026-12-11";
